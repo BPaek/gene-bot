@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GeneBot | Advanced Gene Explorer</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #333;
+      margin: 0;
+      padding: 2em;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 2em;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    }
+
+    #mainTitle {
+      text-align: center;
+      font-size: 3.5em;
+      font-weight: 700;
+      margin-bottom: 0.5em;
+      background: linear-gradient(45deg, #00264d, #004080, #0074D9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: titleGlow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes titleGlow {
+      from { filter: drop-shadow(0 0 10px rgba(0, 116, 217, 0.3)); }
+      to { filter: drop-shadow(0 0 20px rgba(0, 116, 217, 0.6)); }
+    }
+
+    .intro-section {
+      background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+      border-radius: 15px;
+      padding: 2em;
+      margin-bottom: 2em;
+      border-left: 5px solid #0074D9;
+    }
+
+    .search-section {
+      background: white;
+      border-radius: 15px;
+      padding: 2em;
+      margin-bottom: 2em;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+    }
+
+    .search-title {
+      font-size: 1.8em;
+      font-weight: 600;
+      margin-bottom: 1em;
+      color: #004080;
+      text-align: center;
+    }
+
+    .search-container {
+      display: flex;
+      gap: 1em;
+      margin-bottom: 2em;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"] {
+      padding: 1em;
+      width: 350px;
+      border: 2px solid #e0e0e0;
+      border-radius: 50px;
+      font-size: 1em;
+      transition: all 0.3s ease;
+      background: #f8f9fa;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #0074D9;
+      background: white;
+      box-shadow: 0 0 20px rgba(0, 116, 217, 0.1);
+      transform: translateY(-2px);
+    }
+
+    button {
+      padding: 1em 2em;
+      background: linear-gradient(45deg, #0074D9, #2ECC40);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      font-size: 1em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(0, 116, 217, 0.3);
+    }
+
+    .gene-buttons-section {
+      background: white;
+      border-radius: 15px;
+      padding: 2em;
+      margin-bottom: 2em;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+    }
+
+    .gene-buttons-title {
+      font-size: 1.4em;
+      color: #004080;
+      margin-bottom: 1em;
+      text-align: center;
+    }
+
+    .gene-buttons-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 1em;
+      margin-top: 1em;
+    }
+
+    .gene-btn {
+      padding: 0.8em 1.2em;
+      background: linear-gradient(45deg, #004080, #0074D9);
+      color: white;
+      border: none;
+      border-radius: 25px;
+      font-size: 0.9em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 500;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .gene-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 64, 128, 0.3);
+    }
+
+    .gene-btn:active {
+      transform: translateY(0);
+    }
+
+    .result {
+      background: linear-gradient(135deg, white, #f8f9fa);
+      padding: 2em;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+      margin-bottom: 2em;
+      border: 1px solid #e9ecef;
+      animation: fadeIn 0.5s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 2em;
+      margin-top: 2em;
+    }
+
+    .chart-container {
+      background: white;
+      padding: 2em;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+      transition: transform 0.3s ease;
+    }
+
+    .chart-container:hover {
+      transform: translateY(-5px);
+    }
+
+    .chart-container h2 {
+      font-size: 1.3em;
+      margin-bottom: 1em;
+      color: #004080;
+      text-align: center;
+      border-bottom: 2px solid #e9ecef;
+      padding-bottom: 0.5em;
+    }
+
+    canvas {
+      width: 100% !important;
+      height: 300px !important;
+    }
+
+    #chromosomeMap {
+      width: 100%;
+      height: 30px;
+      background: linear-gradient(to right, #e0e0e0, #f0f0f0);
+      position: relative;
+      border: 2px solid #ccc;
+      border-radius: 15px;
+      overflow: hidden;
+    }
+
+    .gene-marker {
+      position: absolute;
+      height: 100%;
+      background: linear-gradient(45deg, #0074D9, #2ECC40);
+      border-radius: 10px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .gene-marker:hover {
+      filter: brightness(1.2);
+      transform: scaleY(1.2);
+    }
+
+    .loading {
+      text-align: center;
+      font-style: italic;
+      color: #666;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .error {
+      background: linear-gradient(135deg, #ffebee, #ffcdd2);
+      border: 2px solid #e57373;
+      color: #c62828;
+    }
+
+    .success {
+      border-left: 5px solid #4caf50;
+    }
+
+    /* Responsive design */
+    @media (max-width: 768px) {
+      body { padding: 1em; }
+      .container { padding: 1em; }
+      #mainTitle { font-size: 2.5em; }
+      .search-container { flex-direction: column; align-items: center; }
+      input[type="text"] { width: 100%; max-width: 350px; }
+      .charts-grid { grid-template-columns: 1fr; }
+      .gene-buttons-grid { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
+    }
+
+    /* Hover effects for better interactivity */
+    .intro-section:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 id="mainTitle">🧬 GeneBot</h1>
+    
+    <div class="intro-section">
+      <p style="font-size: 1.1em; line-height: 1.6; margin-bottom: 1em;">
+        <strong> Goal:</strong> 
+        Explore human genes instantly! Type any gene name and discover comprehensive biological data including expression profiles, chromosomal locations, and functional classifications—all running entirely in your browser.
+      </p>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2em; margin-top: 2em;">
+        <div>
+          <strong> Why It's Useful</strong>
+          <ul style="margin-top: 0.5em;">
+            <li>No installation required</li>
+            <li>Instant results in browser</li>
+            <li>Perfect for students & researchers</li>
+            <li>Interactive visualizations</li>
+          </ul>
+        </div>
+
+        <div>
+          <strong> What You'll See</strong>
+          <ul style="margin-top: 0.5em;">
+            <li>Gene name & location</li>
+            <li>Functional description</li>
+            <li>Expression across tissues</li>
+            <li>Chromosome mapping</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="search-section">
+      <h2 class="search-title">🔍 Gene Explorer</h2>
+      <p style="text-align: center; color: #666; margin-bottom: 2em;">
+        Enter a gene symbol below to explore its biological profile and visualizations
+      </p>
+      
+      <div class="search-container">
+        <input type="text" id="geneInput" placeholder="Enter gene name (e.g., TP53, BRCA1, EGFR)" autocomplete="off">
+        <button onclick="searchGene()"> Search</button>
+      </div>
+    </div>
+
+    <div class="gene-buttons-section">
+      <h2 class="gene-buttons-title"> Quick Gene Exploration</h2>
+      <p style="text-align: center; color: #666; margin-bottom: 1em;">
+        Click any gene below to instantly explore its profile:
+      </p>
+      <div class="gene-buttons-grid">
+        <button class="gene-btn" onclick="fillGene('TP53')">TP53</button>
+        <button class="gene-btn" onclick="fillGene('BRCA1')">BRCA1</button>
+        <button class="gene-btn" onclick="fillGene('EGFR')">EGFR</button>
+        <button class="gene-btn" onclick="fillGene('MYC')">MYC</button>
+        <button class="gene-btn" onclick="fillGene('GAPDH')">GAPDH</button>
+        <button class="gene-btn" onclick="fillGene('PTEN')">PTEN</button>
+        <button class="gene-btn" onclick="fillGene('APOE')">APOE</button>
+        <button class="gene-btn" onclick="fillGene('INS')">INS</button>
+        <button class="gene-btn" onclick="fillGene('HBB')">HBB</button>
+        <button class="gene-btn" onclick="fillGene('ACTB')">ACTB</button>
+        <button class="gene-btn" onclick="fillGene('VEGFA')">VEGFA</button>
+        <button class="gene-btn" onclick="fillGene('MTHFR')">MTHFR</button>
+        <button class="gene-btn" onclick="fillGene('SOD1')">SOD1</button>
+        <button class="gene-btn" onclick="fillGene('ATM')">ATM</button>
+        <button class="gene-btn" onclick="fillGene('RAS')">RAS</button>
+        <button class="gene-btn" onclick="fillGene('CFTR')">CFTR</button>
+      </div>
+    </div>
+
+    <div class="result" id="result" style="display: none;"></div>
+
+    <div class="charts-grid" id="chartsGrid" style="display: none;">
+      <div class="chart-container">
+        <h2>📊 Gene Expression Across Tissues</h2>
+        <canvas id="expressionChart"></canvas>
+      </div>
+
+      <div class="chart-container">
+        <h2>🧬 Chromosomal Location</h2>
+        <div id="chromosomeMap"></div>
+        <p style="text-align: center; color: #666; font-size: 0.9em; margin-top: 1em;">
+          Blue region shows gene location on chromosome
+        </p>
+      </div>
+
+      <div class="chart-container">
+        <h2> Gene Ontology Functions</h2>
+        <canvas id="ontologyChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Enhanced gene database with more comprehensive data
+    const geneDatabase = {
+      TP53: {
+        name: "TP53",
+        chromosome: "17",
+        description: "Tumor suppressor p53 acts as a guardian of the genome by preventing cells with damaged DNA from dividing. It regulates cell cycle checkpoints and apoptosis.",
+        location: { start: 7565097, end: 7590856, length: 100000000 },
+        expression: [15, 22, 8, 12, 18, 25, 10],
+        ontology: [95, 88, 92, 78]
+      },
+      BRCA1: {
+        name: "BRCA1",
+        chromosome: "17",
+        description: "Breast cancer type 1 susceptibility protein involved in DNA repair and tumor suppression. Mutations increase breast and ovarian cancer risk.",
+        location: { start: 43045629, end: 43125482, length: 100000000 },
+        expression: [12, 18, 14, 16, 20, 22, 8],
+        ontology: [85, 90, 75, 80]
+      },
+      EGFR: {
+        name: "EGFR",
+        chromosome: "7",
+        description: "Epidermal growth factor receptor regulates cell growth, survival, and differentiation. Often overexpressed in various cancers.",
+        location: { start: 55086714, end: 55274753, length: 100000000 },
+        expression: [20, 25, 18, 22, 15, 28, 12],
+        ontology: [82, 87, 90, 75]
+      },
+      MYC: {
+        name: "MYC",
+        chromosome: "8",
+        description: "Proto-oncogene c-myc regulates cell cycle progression, apoptosis, and cellular transformation. Critical for cell proliferation.",
+        location: { start: 128748314, end: 128753680, length: 150000000 },
+        expression: [25, 30, 20, 18, 22, 35, 15],
+        ontology: [88, 92, 85, 90]
+      },
+      GAPDH: {
+        name: "GAPDH",
+        chromosome: "12",
+        description: "Glyceraldehyde-3-phosphate dehydrogenase catalyzes glycolysis. Commonly used as housekeeping gene in research.",
+        location: { start: 6534405, end: 6538375, length: 120000000 },
+        expression: [45, 50, 48, 52, 47, 55, 42],
+        ontology: [70, 65, 95, 60]
+      },
+      PTEN: {
+        name: "PTEN",
+        chromosome: "10",
+        description: "Phosphatase and tensin homolog tumor suppressor regulates PI3K/AKT pathway. Loss associated with various cancers.",
+        location: { start: 87863113, end: 87971930, length: 135000000 },
+        expression: [18, 20, 15, 17, 22, 25, 12],
+        ontology: [90, 85, 78, 88]
+      },
+      APOE: {
+        name: "APOE",
+        chromosome: "19",
+        description: "Apolipoprotein E involved in lipid metabolism and cholesterol transport. Key risk factor for Alzheimer's disease.",
+        location: { start: 45409011, end: 45412650, length: 60000000 },
+        expression: [35, 40, 25, 15, 30, 45, 20],
+        ontology: [75, 80, 70, 85]
+      },
+      INS: {
+        name: "INS",
+        chromosome: "11",
+        description: "Insulin hormone regulates glucose metabolism. Deficiency causes diabetes mellitus type 1.",
+        location: { start: 2159779, end: 2161209, length: 135000000 },
+        expression: [5, 8, 12, 10, 15, 95, 18],
+        ontology: [60, 70, 85, 95]
+      },
+      HBB: {
+        name: "HBB",
+        chromosome: "11",
+        description: "Beta-globin subunit of hemoglobin. Mutations cause sickle cell disease and beta-thalassemia.",
+        location: { start: 5246696, end: 5248301, length: 135000000 },
+        expression: [85, 15, 20, 25, 18, 12, 10],
+        ontology: [55, 60, 90, 65]
+      },
+      ACTB: {
+        name: "ACTB",
+        chromosome: "7",
+        description: "Beta-actin is a cytoskeletal protein involved in cell motility, structure and integrity. Housekeeping gene.",
+        location: { start: 5566778, end: 5570232, length: 160000000 },
+        expression: [40, 42, 45, 48, 44, 50, 38],
+        ontology: [65, 95, 70, 60]
+      },
+      VEGFA: {
+        name: "VEGFA",
+        chromosome: "6",
+        description: "Vascular endothelial growth factor A promotes angiogenesis and vascular permeability. Key in cancer progression.",
+        location: { start: 43737946, end: 43754223, length: 170000000 },
+        expression: [30, 25, 35, 40, 28, 32, 45],
+        ontology: [85, 90, 75, 92]
+      },
+      MTHFR: {
+        name: "MTHFR",
+        chromosome: "1",
+        description: "Methylenetetrahydrofolate reductase enzyme in folate metabolism. Polymorphisms affect homocysteine levels.",
+        location: { start: 11785723, end: 11806103, length: 250000000 },
+        expression: [22, 28, 25, 20, 30, 18, 24],
+        ontology: [80, 75, 88, 70]
+      },
+      SOD1: {
+        name: "SOD1",
+        chromosome: "21",
+        description: "Superoxide dismutase 1 protects cells from oxidative stress. Mutations cause familial amyotrophic lateral sclerosis (ALS).",
+        location: { start: 31659622, end: 31668931, length: 50000000 },
+        expression: [38, 42, 35, 40, 45, 28, 48],
+        ontology: [85, 70, 65, 90]
+      },
+      ATM: {
+        name: "ATM",
+        chromosome: "11",
+        description: "Ataxia telangiectasia mutated kinase responds to DNA damage and coordinates DNA repair. Mutations cause ataxia-telangiectasia.",
+        location: { start: 108093211, end: 108239829, length: 135000000 },
+        expression: [20, 18, 22, 25, 24, 16, 19],
+        ontology: [92, 88, 85, 75]
+      },
+      RAS: {
+        name: "KRAS",
+        chromosome: "12",
+        description: "Kirsten rat sarcoma viral oncogene regulates cell division. Most commonly mutated oncogene in human cancers.",
+        location: { start: 25205246, end: 25250929, length: 120000000 },
+        expression: [28, 32, 30, 35, 25, 38, 22],
+        ontology: [88, 90, 92, 85]
+      },
+      CFTR: {
+        name: "CFTR",
+        chromosome: "7",
+        description: "Cystic fibrosis transmembrane conductance regulator controls chloride transport. Mutations cause cystic fibrosis.",
+        location: { start: 117120016, end: 117308718, length: 160000000 },
+        expression: [15, 12, 18, 35, 22, 8, 10],
+        ontology: [70, 65, 80, 95]
+      }
+    };
+
+    let expressionChart = null;
+    let ontologyChart = null;
+
+    async function searchGene() {
+      const geneName = document.getElementById("geneInput").value.trim().toUpperCase();
+      const resultDiv = document.getElementById("result");
+      const chartsGrid = document.getElementById("chartsGrid");
+      
+      if (!geneName) {
+        resultDiv.innerHTML = "<div class='error'><strong>⚠️ Please enter a gene name</strong></div>";
+        resultDiv.style.display = "block";
+        return;
+      }
+
+      resultDiv.innerHTML = "<div class='loading'>🔍 Searching for gene data...</div>";
+      resultDiv.style.display = "block";
+      chartsGrid.style.display = "none";
+
+      // Clear previous charts
+      if (expressionChart) expressionChart.destroy();
+      if (ontologyChart) ontologyChart.destroy();
+      
+      document.getElementById("chromosomeMap").innerHTML = "";
+
+      // Simulate API delay for better UX
+      await new Promise(resolve => setTimeout(resolve, 1000));
+
+      if (geneDatabase[geneName]) {
+        const gene = geneDatabase[geneName];
+        
+        resultDiv.innerHTML = `
+          <div class="success">
+            <h2 style="color: #004080; margin-bottom: 1em;">📋 Gene Summary</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1em;">
+              <div>
+                <p><strong>🧬 Gene Name:</strong> ${gene.name}</p>
+                <p><strong> Chromosome:</strong> ${gene.chromosome}</p>
+              </div>
+            </div>
+            <div style="margin-top: 1em; padding: 1em; background: #f8f9fa; border-radius: 10px; border-left: 4px solid #0074D9;">
+              <p><strong> Function:</strong> ${gene.description}</p>
+            </div>
+          </div>
+        `;
+
+        chartsGrid.style.display = "grid";
+        
+        drawGeneLocation(gene.location.length, gene.location.start, gene.location.end);
+        renderExpressionChart(gene.expression);
+        renderOntologyChart(gene.ontology);
+        
+      } else {
+        resultDiv.innerHTML = `
+          <div class="error">
+            <h3>🔍 Gene "${geneName}" not found in database</h3>
+            <p>Currently available genes: ${Object.keys(geneDatabase).join(', ')}</p>
+            <p>Try clicking one of the gene buttons above or search for a supported gene.</p>
+          </div>
+        `;
+      }
+    }
+
+    function fillGene(geneName) {
+      document.getElementById("geneInput").value = geneName;
+      searchGene();
+    }
+
+    function drawGeneLocation(chromosomeLength, geneStart, geneEnd) {
+      const map = document.getElementById("chromosomeMap");
+      map.innerHTML = "";
+      const width = map.offsetWidth;
+      const startPx = (geneStart / chromosomeLength) * width;
+      const endPx = (geneEnd / chromosomeLength) * width;
+
+      const geneMarker = document.createElement("div");
+      geneMarker.className = "gene-marker";
+      geneMarker.style.left = `${startPx}px`;
+      geneMarker.style.width = `${Math.max(endPx - startPx, 20)}px`;
+      geneMarker.title = `Gene location: ${geneStart.toLocaleString()} - ${geneEnd.toLocaleString()} bp`;
+      map.appendChild(geneMarker);
+    }
+
+    function renderExpressionChart(data) {
+      const ctx = document.getElementById("expressionChart").getContext("2d");
+      expressionChart = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: ["Brain", "Liver", "Heart", "Lung", "Kidney", "Pancreas", "Muscle"],
+          datasets: [{
+            label: "Expression Level (RPKM)",
+            data,
+            backgroundColor: "rgba(0, 116, 217, 0.8)",
+            borderColor: "rgba(0, 116, 217, 1)",
+            borderWidth: 2,
+            borderRadius: 8,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: 'rgba(0, 0, 0, 0.8)',
+              titleColor: 'white',
+              bodyColor: 'white',
+            }
+          },
+          scales: {
+            y: { 
+              beginAtZero: true,
+              grid: { color: 'rgba(0, 0, 0, 0.1)' },
+              ticks: { color: '#666' }
+            },
+            x: { 
+              grid: { display: false },
+              ticks: { color: '#666' }
+            }
+          }
+        }
+      });
+    }
+
+    function renderOntologyChart(data) {
+      const ctx = document.getElementById("ontologyChart").getContext("2d");
+      const labels = ["DNA Repair", "Apoptosis", "Cell Cycle", "Signal Transduction"];
+      const colors = [
+        "rgba(0, 116, 217, 0.8)",
+        "rgba(46, 204, 64, 0.8)", 
+        "rgba(255, 220, 0, 0.8)",
+        "rgba(255, 65, 54, 0.8)"
+      ];
+
+      ontologyChart = new Chart(ctx, {
+        type: "bubble",
+        data: {
+          datasets: labels.map((label, i) => ({
+            label,
+            data: [{ x: i * 25 + 10, y: data[i], r: Math.max(data[i] / 3, 8) }],
+            backgroundColor: colors[i],
+            borderColor: colors[i].replace('0.8', '1'),
+            borderWidth: 2
+          }))
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { 
+            legend: { position: "bottom" },
+            tooltip: {
+              backgroundColor: 'rgba(0, 0, 0, 0.8)',
+              titleColor: 'white',
+              bodyColor: 'white',
+            }
+          },
+          scales: {
+            x: { 
+              display: false,
+              min: 0,
+              max: 100
+            },
+            y: { 
+              beginAtZero: true,
+              max: 100,
+              title: { display: true, text: 'Significance Score' },
+              ticks: { color: '#666' }
+            }
+          }
+        }
+      });
+    }
+
+    // Add Enter key support
+    document.getElementById("geneInput").addEventListener("keypress", function(event) {
+      if (event.key === "Enter") {
+        searchGene();
+      }
+    });
+
+    // Auto-focus input on page load
+    window.addEventListener('load', function() {
+      document.getElementById("geneInput").focus();
+    });
+  </script>
+</body>
+</html>
